@@ -725,7 +725,7 @@ const slides = [
       {
         "title": "Dos convoluciones 1D",
         "alignLabels": true,
-        "input": "El one-hot del codificador, con forma [B, 4, 540].",
+        "input": "El one-hot de las secuencias del lote, con forma [B, 4, 540].",
         "process": [
           "Aplica dos Conv1d, cada una seguida de BatchNorm1d y ReLU.",
           {
