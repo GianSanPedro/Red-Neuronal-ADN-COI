@@ -11,31 +11,62 @@ const slides = [
     "kind": "architecture",
     "chapter": "datos",
     "title": "Mapa general de la arquitectura",
-    "intro": "Al clasificar una secuencia, el grupo predicho habilita la evaluación de especie y filtra los candidatos finales.",
+    "intro": "Con los pesos ya entrenados, la rama de grupo se ejecuta primero y decide si se evalúa la especie.",
     "cases": ["Especie conocida", "Especie nueva", "Grupo externo"],
     "nodes": {
       "entrada": {
-        "label": "Entrada",
+        "label": "Entrada one-hot",
         "shape": "4 × 540",
         "tone": "datos",
         "title": "Secuencia en one-hot",
         "detailShape": "4 canales × 540 posiciones",
         "details": [
-          "La secuencia contiene 540 bases A, C, G o T.",
-          "El one-hot representa cada base en uno de los cuatro canales.",
-          "Las dos ramas utilizan este mismo one-hot."
+          "El one-hot codifica cada base en uno de los cuatro canales A, C, G y T.",
+          "La rama de grupo recibe esa secuencia codificada y la compara con el banco de perfiles."
+        ]
+      },
+      "banco-perfiles": {
+        "label": "Banco de perfiles",
+        "shape": "Preparación previa",
+        "tone": "perfiles",
+        "title": "Armado del banco de perfiles",
+        "detailShape": "10.875 perfiles · 540 bases por perfil",
+        "details": [
+          "Se prepara de antemano con las secuencias de entrenamiento de especies conocidas.",
+          "Por cada especie se guarda la base más frecuente en cada posición y el grupo al que pertenece."
+        ]
+      },
+      "perfiles": {
+        "label": "Comparar perfiles",
+        "shape": "10.875 perfiles → 148 grupos",
+        "tone": "grupo",
+        "title": "Comparación con perfiles",
+        "detailShape": "10.875 perfiles → 148 puntajes",
+        "details": [
+          "La rama de grupo compara el one-hot con cada perfil y pondera las coincidencias por posición.",
+          "Cada grupo conserva el mayor puntaje entre sus perfiles.",
+          "Los dos puntajes más altos se usan para calcular el rechazo."
+        ]
+      },
+      "red-rechazo": {
+        "label": "Red densa de rechazo",
+        "shape": "2 → 16 → 1",
+        "tone": "grupo",
+        "title": "Red densa de rechazo",
+        "detailShape": "2 señales → 16 (ReLU) → 1 ajuste",
+        "details": [
+          "Recibe el mejor puntaje menos 85 y la diferencia entre los dos mejores.",
+          "La red devuelve un ajuste que se suma al mejor puntaje. Ese valor se agrega como puntaje de «grupo desconocido»."
         ]
       },
       "grupo": {
-        "label": "Grupo",
-        "shape": "149 puntajes",
+        "label": "Elegir grupo",
+        "shape": "Mayor de 149 puntajes",
         "tone": "grupo",
-        "title": "Perfiles y rechazo de grupo",
-        "detailShape": "10.875 perfiles → 149 puntajes",
+        "title": "Elección de grupo",
+        "detailShape": "148 grupos conocidos + 1 opción de rechazo",
         "details": [
-          "Compara la secuencia con los perfiles usando pesos por posición.",
-          "Conserva el mejor puntaje de cada uno de los 148 grupos.",
-          "Una red densa 2 → 16 → 1 agrega el puntaje de «grupo desconocido»."
+          "Se comparan los 148 puntajes del catálogo con el de «grupo desconocido». Gana el mayor."
         ]
       },
       "cnn": {
@@ -45,9 +76,9 @@ const slides = [
         "title": "Tres bloques convolucionales",
         "detailShape": "4 × 540 → 192 × 67",
         "details": [
-          "La rama de especie procesa el one-hot original.",
+          "Si gana un grupo conocido, la CNN recibe el one-hot original de la secuencia.",
           "Cada bloque aplica dos convoluciones con BatchNorm y ReLU, seguidas de MaxPool(2).",
-          "Salidas: 64 × 270 → 128 × 135 → 192 × 67."
+          "La salida se organiza en 67 pasos de 192 valores para las GRU."
         ]
       },
       "gru": {
@@ -57,9 +88,9 @@ const slides = [
         "title": "Dos GRU y pooling global",
         "detailShape": "67 × 192 → 384 valores",
         "details": [
-          "Dos GRU de 192 unidades recorren los 67 pasos.",
-          "Sobre la segunda GRU se calculan el máximo y el promedio temporal.",
-          "Se concatenan los dos vectores de 192 valores en uno de 384."
+          "Las dos GRU de 192 unidades recorren los 67 pasos.",
+          "De cada unidad de la segunda GRU se toma el máximo y el promedio a lo largo de los pasos.",
+          "Se juntan los dos vectores y sus 384 valores pasan a las densas."
         ]
       },
       "salida": {
@@ -69,25 +100,18 @@ const slides = [
         "title": "Densas y filtro por grupo",
         "detailShape": "384 → 128 → 11.024 categorías",
         "details": [
-          "Las capas densas producen 11.024 puntajes de especie.",
-          "El filtro deja las especies del grupo elegido y su opción «especie desconocida».",
-          "Gana la categoría con mayor probabilidad de pertenencia entre las permitidas."
+          "Las densas reciben los 384 valores y producen 11.024 puntajes.",
+          "Con el grupo elegido se conservan sus especies y su opción «especie desconocida». Gana el mayor puntaje permitido."
         ]
       },
-      "rechazo": {
-        "label": "Especie no evaluada",
-        "shape": "Fin del recorrido",
-        "tone": "grupo",
-        "title": "Fin en la rama de grupo",
-        "detailShape": "Categoría 148: grupo desconocido",
-        "details": [
-          "Si gana «grupo desconocido», la clasificación termina en esta rama.",
-          "Se devuelve «grupo desconocido» y «especie no evaluada»."
-        ]
+      "respuesta": {
+        "label": "Respuesta final",
+        "tone": "decision",
+        "title": "Respuesta final"
       }
     },
-    "notes": "Este mapa anticipa el recorrido al clasificar, con los mejores pesos de ambas ramas ya cargados. Los perfiles se construyen antes del entrenamiento. La CNN recibe el one-hot original; el índice de grupo elegido se usa al filtrar la salida de especie. Los selectores muestran tres caminos con ejemplos de validación guardados. Los caminos de grupo conocido y grupo desconocido terminan en una respuesta con grupo y especie. Seleccioná un bloque o avanzá por los bloques para mostrar sus dimensiones y su función.",
-    "source": "bloques 3, 5 y 9, RamaGrupo, RedCOIV12 y clasificar_secuencia"
+    "notes": "Este mapa muestra la inferencia con los mejores pesos de ambas ramas ya cargados. El banco de perfiles se arma de antemano con las secuencias de entrenamiento de especies conocidas. Al clasificar, la rama de grupo compara el one-hot de entrada con esos perfiles, pondera las coincidencias por posición y conserva el máximo de cada grupo. La red densa de rechazo calcula un ajuste a partir de los dos mejores puntajes. Al sumarlo al máximo se obtiene el puntaje de «grupo desconocido», que compite con los 148 del catálogo. Si gana un grupo conocido, la CNN recibe el one-hot original y el índice de grupo se aplica en el filtro de especie. Si gana «grupo desconocido», el recorrido va directo de la elección de grupo a la respuesta final, con la especie sin evaluar y sin puntajes de especie. Los selectores muestran tres casos con ejemplos de validación guardados. Seleccioná un bloque para ver sus dimensiones y su función.",
+    "source": "bloques 2, 3, 5 y 9, perfiles_bases, RamaGrupo, RedCOIV12 y clasificar_secuencia"
   },
   {
     "kind": "table",

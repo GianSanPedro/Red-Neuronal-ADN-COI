@@ -37,8 +37,11 @@
   let architectureCase = 0;
   let architectureNode = "entrada";
   let architectureObserver;
-  const architectureAccepted = ["entrada", "grupo", "cnn", "gru", "salida"];
-  const architectureRejected = ["entrada", "grupo", "rechazo"];
+  const architectureInputs = ["entrada", "banco-perfiles"];
+  const architectureGroupNodes = ["perfiles", "red-rechazo", "grupo"];
+  const architectureSpeciesNodes = ["cnn", "gru", "salida"];
+  const architectureAccepted = [...architectureInputs, ...architectureGroupNodes, ...architectureSpeciesNodes, "respuesta"];
+  const architectureRejected = [...architectureInputs, ...architectureGroupNodes, "respuesta"];
 
   function safe(value) {
     const characters = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -350,19 +353,29 @@
   function architectureDetails(model, nodeId = architectureNode) {
     const node = model.nodes[nodeId];
     const currentPath = architecturePath();
-    const path = currentPath.includes(nodeId) ? currentPath : nodeId === "rechazo" ? architectureRejected : architectureAccepted;
+    const path = currentPath.includes(nodeId) ? currentPath : architectureAccepted;
+    const showsOutcome = nodeId === "grupo" || nodeId === "salida" || nodeId === "respuesta";
     return `<p class="architecture-step">Bloque ${path.indexOf(nodeId) + 1} de ${path.length}</p>
       <h2 id="architecture-detail-heading-${nodeId}">${safe(node.title)}</h2>
-      <p class="architecture-shape">${safe(node.detailShape)}</p>
-      ${bulletList(node.details, "architecture-points")}`;
+      ${node.detailShape ? `<p class="architecture-shape">${safe(node.detailShape)}</p>` : ""}
+      ${node.details ? bulletList(node.details, "architecture-points") : ""}
+      ${showsOutcome ? '<p class="architecture-example"></p>' : ""}`;
   }
 
   function architecture(model) {
     const arrow = '<span class="architecture-arrow" aria-hidden="true">→</span>';
-    const node = id => `<button class="architecture-node" type="button" data-action="architecture-node"
-      data-node="${id}" data-tone="${model.nodes[id].tone}" aria-pressed="false" aria-controls="architecture-details">
-      <strong>${safe(model.nodes[id].label)}</strong><span>${safe(model.nodes[id].shape)}</span>
-    </button>`;
+    const node = id => {
+      const { label, shape, tone } = model.nodes[id];
+      const isFinal = id === "respuesta";
+      const content = isFinal
+        ? '<span class="architecture-result" id="architecture-result" aria-live="polite"></span>'
+        : `<span>${safe(shape)}</span>`;
+      return `<button class="architecture-node${isFinal ? " architecture-final" : ""}" type="button" data-action="architecture-node"
+        data-node="${id}" data-tone="${tone}" aria-pressed="false" aria-controls="architecture-details">
+        <strong>${safe(label)}</strong>${content}
+      </button>`;
+    };
+    const stages = ids => `<div class="architecture-stages">${ids.map(node).join(arrow)}</div>`;
     return `<div class="architecture-explorer">
       <div class="architecture-cases" role="group" aria-label="Recorrido según el caso de la secuencia">
         ${model.cases.map((label, index) => `<button type="button" class="architecture-case"
@@ -370,36 +383,33 @@
       </div>
       <div class="architecture-layout">
         <section class="architecture-board" aria-label="Mapa de la clasificación por grupo y especie">
-          <p class="architecture-input-note">La CNN recibe el <strong>one-hot original</strong>. El grupo elegido se usa en el <strong>filtro final</strong>.</p>
-          <div class="architecture-scroll" role="region" aria-label="Diagrama de arquitectura" tabindex="0">
-            <div class="architecture-canvas">
-              <div class="architecture-graph">
-                <div class="architecture-trunk">${node("entrada")}${arrow}${node("grupo")}</div>
-                <span class="architecture-split" aria-hidden="true"></span>
-                <div class="architecture-paths">
-                  <div class="architecture-path" data-path="accepted">
-                    <p>Grupo conocido → evaluar especie</p>
-                    <div class="architecture-stages">${node("cnn")}${arrow}${node("gru")}${arrow}${node("salida")}</div>
-                  </div>
-                  <div class="architecture-path" data-path="rejected">
-                    <p>Grupo desconocido → especie no evaluada</p>${node("rechazo")}
-                  </div>
-                </div>
-                <span class="architecture-join-space" aria-hidden="true"></span>
-                <section class="architecture-final" data-tone="decision" aria-labelledby="architecture-final-heading">
-                  <h2 id="architecture-final-heading">Respuesta final: grupo + especie</h2>
-                  <output class="architecture-result" id="architecture-result" aria-live="polite"></output>
-                </section>
-              </div>
-              <svg class="architecture-connections" aria-hidden="true" focusable="false">
-                <defs>
-                  <marker id="architecture-final-arrow-active" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" class="architecture-arrow-active"/></marker>
-                  <marker id="architecture-final-arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" class="architecture-arrow-muted"/></marker>
-                </defs>
-                <path class="architecture-final-link" data-route="accepted"/>
-                <path class="architecture-final-link" data-route="rejected"/>
-              </svg>
+          <p class="architecture-input-note">Con un grupo conocido, la CNN usa el <strong>one-hot original</strong> y el filtro usa el <strong>grupo elegido</strong>.</p>
+          <div class="architecture-canvas">
+            <div class="architecture-graph">
+              ${architectureInputs.map(node).join("")}
+              <section class="architecture-lane architecture-group" data-tone="grupo" aria-labelledby="architecture-group-heading">
+                <h2 id="architecture-group-heading">Rama de grupo</h2>
+                ${stages(architectureGroupNodes)}
+              </section>
+              <section class="architecture-lane architecture-species" data-tone="especie" aria-labelledby="architecture-species-heading">
+                <h2 id="architecture-species-heading">Rama de especie <span>Si gana un grupo conocido</span></h2>
+                ${stages(architectureSpeciesNodes)}
+              </section>
+              ${node("respuesta")}
             </div>
+            <svg class="architecture-connections" aria-hidden="true" focusable="false">
+              <defs>
+                <marker id="architecture-arrowhead-active" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" class="architecture-arrow-active"/></marker>
+                <marker id="architecture-arrowhead-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" class="architecture-arrow-muted"/></marker>
+                <marker id="architecture-arrowhead-bank" data-tone="perfiles" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" class="architecture-arrow-active"/></marker>
+              </defs>
+              <path class="architecture-link" data-route="input"/>
+              <path class="architecture-link" data-route="bank-input" data-tone="perfiles"/>
+              <path class="architecture-link" data-route="group-input"/>
+              <path class="architecture-link" data-route="species-input"/>
+              <path class="architecture-link" data-route="group"/>
+              <path class="architecture-link" data-route="accepted"/>
+            </svg>
           </div>
         </section>
         <aside class="architecture-inspector" aria-labelledby="architecture-detail-heading-${architectureNode}" data-tone="datos">
@@ -418,6 +428,7 @@
   function updateArchitecture() {
     const model = slides[active];
     const path = architecturePath();
+    const evaluatesSpecies = architectureCase !== 2;
     for (const node of page.querySelectorAll(".architecture-node")) {
       const reachable = path.includes(node.dataset.node);
       node.disabled = !reachable;
@@ -427,16 +438,14 @@
     for (const option of page.querySelectorAll(".architecture-case")) {
       option.setAttribute("aria-pressed", Number(option.dataset.value) === architectureCase);
     }
-    for (const lane of page.querySelectorAll(".architecture-path")) {
-      lane.toggleAttribute("data-active", (lane.dataset.path === "rejected") === (architectureCase === 2));
-    }
+    page.querySelector(".architecture-species").toggleAttribute("data-active", evaluatesSpecies);
     const inspector = page.querySelector(".architecture-inspector");
     inspector.dataset.tone = model.nodes[architectureNode].tone;
     inspector.setAttribute("aria-labelledby", `architecture-detail-heading-${architectureNode}`);
     for (const panel of page.querySelectorAll(".architecture-detail-panel")) {
       const nodeId = panel.dataset.detailNode;
       const selected = nodeId === architectureNode;
-      const panelPath = path.includes(nodeId) ? path : nodeId === "rechazo" ? architectureRejected : architectureAccepted;
+      const panelPath = path.includes(nodeId) ? path : architectureAccepted;
       panel.toggleAttribute("data-active", selected);
       panel.setAttribute("aria-hidden", !selected);
       panel.querySelector(".architecture-step").textContent = `Bloque ${panelPath.indexOf(nodeId) + 1} de ${panelPath.length}`;
@@ -444,9 +453,24 @@
     const step = path.indexOf(architectureNode);
     page.querySelector('[data-action="architecture-previous"]').disabled = step === 0;
     page.querySelector('[data-action="architecture-next"]').disabled = step === path.length - 1;
+
     const [, group, species] = examples[architectureCase];
-    document.getElementById("architecture-result").innerHTML = `<strong>${safe(group)}</strong><span class="architecture-result-divider" aria-hidden="true">/</span>
-      <span class="architecture-result-species">${architectureCase === 0 ? `<em>${safe(species)}</em>` : safe(species)}</span>`;
+    const groupLabel = `<strong>${safe(group)}</strong>`;
+    const speciesLabel = architectureCase === 0 ? `<em>${safe(species)}</em>` : `«${safe(species)}»`;
+    page.querySelector('[data-detail-node="grupo"] .architecture-example').innerHTML = evaluatesSpecies
+      ? `En este ejemplo gana ${groupLabel} y se evalúa la especie.`
+      : `En este ejemplo gana ${groupLabel} y se pasa directamente a la respuesta final.`;
+    page.querySelector('[data-detail-node="salida"] .architecture-example').innerHTML = evaluatesSpecies
+      ? `Dentro de ${groupLabel} gana ${speciesLabel}.`
+      : "";
+    page.querySelector('[data-detail-node="respuesta"] .architecture-example').innerHTML = evaluatesSpecies
+      ? `El modelo devuelve ${groupLabel} y ${speciesLabel}, que es el resultado del filtro de especie.`
+      : `El modelo devuelve ${groupLabel}, con la especie sin evaluar y sin puntajes de especie.`;
+
+    const speciesResult = architectureCase === 0 ? speciesLabel : safe(species);
+    document.getElementById("architecture-result").innerHTML = evaluatesSpecies
+      ? `${groupLabel}<span class="architecture-result-species">${speciesResult}</span>`
+      : `${groupLabel}<small class="architecture-result-status">${speciesResult}</small><small class="architecture-result-status">Sin puntajes de especie</small>`;
     drawArchitectureConnections();
   }
 
@@ -454,30 +478,56 @@
     const canvas = page.querySelector(".architecture-canvas");
     if (!canvas) return;
     const svg = canvas.querySelector(".architecture-connections");
-    const origin = canvas.getBoundingClientRect();
-    const x0 = origin.left + canvas.clientLeft;
-    const y0 = origin.top + canvas.clientTop;
-    const accepted = canvas.querySelector('[data-node="salida"]').getBoundingClientRect();
-    const rejected = canvas.querySelector('[data-node="rechazo"]').getBoundingClientRect();
-    const final = canvas.querySelector(".architecture-final").getBoundingClientRect();
-    const channel = final.left - x0 - 18;
-    svg.setAttribute("viewBox", `0 0 ${canvas.clientWidth} ${canvas.clientHeight}`);
+    const { left: x0, top: y0, width, height } = canvas.getBoundingClientRect();
+    const bounds = id => canvas.querySelector(`[data-node="${id}"]`).getBoundingClientRect();
+    const pointY = (rect, level = .5) => rect.top + rect.height * level - y0;
+    const entry = bounds("entrada");
+    const bank = bounds("banco-perfiles");
+    const profiles = bounds("perfiles");
+    const cnn = bounds("cnn");
+    const group = bounds("grupo");
+    const final = bounds("respuesta");
+    const inputChannel = (entry.right + profiles.left) / 2 - x0;
+    const outputChannel = (group.right + final.left) / 2 - x0;
+    const entryY = pointY(entry);
+    const acceptsGroup = architectureCase !== 2;
+
+    const toFinal = (source, level, active) => ({
+      d: `M ${source.right - x0} ${pointY(source)} H ${outputChannel} V ${pointY(final, level)} H ${final.left - x0}`,
+      active,
+    });
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     const routes = {
-      accepted: `M ${accepted.right - x0} ${accepted.top + accepted.height / 2 - y0} H ${channel} V ${final.top + final.height * .35 - y0} H ${final.left - x0}`,
-      rejected: `M ${rejected.right - x0} ${rejected.top + rejected.height / 2 - y0} H ${channel} V ${final.top + final.height * .65 - y0} H ${final.left - x0}`,
+      input: { d: `M ${entry.right - x0} ${entryY} H ${inputChannel}`, active: true },
+      "bank-input": {
+        d: `M ${bank.right - x0} ${pointY(bank)} H ${profiles.left - x0}`,
+        active: true,
+        arrow: "bank",
+      },
+      "group-input": {
+        d: `M ${inputChannel} ${entryY} V ${pointY(profiles, .68)} H ${profiles.left - x0}`,
+        active: true,
+      },
+      "species-input": {
+        d: `M ${inputChannel} ${entryY} H ${cnn.left - x0}`,
+        active: acceptsGroup,
+      },
+      group: toFinal(group, acceptsGroup ? .28 : .5, true),
+      accepted: toFinal(bounds("salida"), .72, acceptsGroup),
     };
-    for (const [route, d] of Object.entries(routes)) {
+    for (const [route, { d, active, arrow = active ? "active" : "muted" }] of Object.entries(routes)) {
       const link = svg.querySelector(`[data-route="${route}"]`);
-      const activeRoute = (route === "rejected") === (architectureCase === 2);
       link.setAttribute("d", d);
-      link.toggleAttribute("data-active", activeRoute);
-      link.setAttribute("marker-end", `url(#architecture-final-arrow-${activeRoute ? "active" : "muted"})`);
+      link.toggleAttribute("data-active", active);
+      if (route !== "input") {
+        link.setAttribute("marker-end", `url(#architecture-arrowhead-${arrow})`);
+      }
     }
   }
 
   function observeArchitectureConnections() {
     architectureObserver = new ResizeObserver(drawArchitectureConnections);
-    for (const element of page.querySelectorAll('.architecture-canvas, .architecture-final, .architecture-node[data-node="salida"], .architecture-node[data-node="rechazo"]')) {
+    for (const element of page.querySelectorAll(".architecture-canvas, .architecture-graph, .architecture-node")) {
       architectureObserver.observe(element);
     }
   }
