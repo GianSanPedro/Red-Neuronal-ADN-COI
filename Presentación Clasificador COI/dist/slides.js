@@ -559,7 +559,7 @@ const slides = [
           "Se utiliza una máscara para ignorar, al buscar el máximo, el puntaje del perfil de la especie *Target* de la secuencia analizada.",
           "Al ignorarlo, el modelo aprende a reconocer su grupo **apoyándose en los perfiles de otras especies del mismo grupo**."
         ],
-        "output": "Matriz [B, 10.875] con los puntajes que pasan al máximo por grupo."
+        "output": "Matriz [B, 10.875] con los puntajes que pasan al máximo por grupo, con la máscara aplicada."
       },
       {
         "title": "Máximo por grupo y escala",
@@ -635,15 +635,15 @@ const slides = [
       {
         "title": "Pérdida ponderada",
         "alignLabels": true,
-        "input": "Puntajes z de grupo [B, 149], *Target* de grupo y[i] de la secuencia y peso w[i] del reparto.",
+        "input": "Matriz z [B, 149] de puntajes de grupo, *Target* de grupo T[i] de la secuencia y peso w[i] del reparto.",
         "process": [
           "La entropía cruzada CE mide el error en la categoría esperada.",
           {
-            "text": "CE[i] = −log(softmax(z[i])[y[i]])",
+            "text": ["CE[i] = −log(", { "highlight": "softmax(z[i])[" }, "T[i]", { "highlight": "]" }, ")"],
             "formula": true
           },
           {
-            "text": "CE[i] = −log(probabilidad del grupo *Target*)",
+            "text": ["CE[i] = −log(", { "highlight": "probabilidad del grupo *Target*" }, ")"],
             "formula": true
           },
           {
@@ -673,10 +673,10 @@ const slides = [
     ],
     "caption": [
       "**wpos[j]** es el peso aprendido de la posición j. j recorre de 0 a 539.",
-      "**R** penaliza que esos 540 pesos se alejen de 1 para moderar la concentración de importancia en pocas posiciones.",
+      "**R** mide qué tan desigual quedó el reparto de importancia entre las posiciones del ADN.",
       "La pérdida escalar **L** suma el promedio de los errores ponderados y **0,10** veces **R**."
     ],
-    "notes": "CE es la entropía cruzada por secuencia. En la fórmula, z son los logits, y[i] es el índice del Target de grupo y k recorre los 149 candidatos. w[i] proviene de ponderar_casos y wpos[j] de softmax de los parámetros de posiciones, escalado por 540. El banco de perfiles queda fijo. El historial de pérdida de entrenamiento registra la parte de entropía cruzada ponderada sin el término de regularización. La semilla inicial es 42 y el ciclo fija SEMILLA + época.",
+    "notes": "CE es la entropía cruzada por secuencia. En la fórmula, z son los logits, T[i] es el índice del Target de grupo y k recorre los 149 candidatos. w[i] proviene de ponderar_casos y wpos[j] de softmax de los parámetros de posiciones, escalado por 540. El banco de perfiles queda fijo. El historial de pérdida de entrenamiento registra la parte de entropía cruzada ponderada sin el término de regularización. La semilla inicial es 42 y el ciclo fija SEMILLA + época.",
     "source": "bloques 1, 4 y 6, HIPERPARAMETROS_GRUPO, entrenar_rama y ajustar_grupo"
   },
   {

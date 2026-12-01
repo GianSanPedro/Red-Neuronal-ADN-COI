@@ -285,6 +285,10 @@ body .slide h1 {
 .row-label { color: var(--accent); font-weight: 650; }
 .block-output { border-color: var(--line); }
 .formula { color: var(--accent); }
+.formula-highlight {
+  color: #4b247d;
+  font-weight: 700;
+}
 .caption {
   color: var(--muted);
   border-left-width: 2px;

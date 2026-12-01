@@ -90,7 +90,14 @@
       if (typeof item === "string") return `<p>${inlineText(item)}</p>`;
       if (item.bullets) return bulletList(item.bullets);
       if (item.table) return dataTable(item.table, item.tableClass ?? "label-table", item.caption);
-      if (item.formula) return `<p class="formula">${inlineText(item.text)}</p>`;
+      if (item.formula) {
+        const content = Array.isArray(item.text)
+          ? item.text.map(part => typeof part === "string"
+            ? inlineText(part)
+            : `<span class="formula-highlight">${inlineText(part.highlight)}</span>`).join("")
+          : inlineText(item.text);
+        return `<p class="formula">${content}</p>`;
+      }
       return labeledRow(item.label, item.text);
     }).join("");
   }
@@ -211,7 +218,7 @@
 
   function rejection(model) {
     return flow(model, `<div class="demo rejection-demo">
-      <label for="rejection-adjustment">Variá Δ para ver qué categoría gana.</label>
+      <label for="rejection-adjustment">Δ es una predicción de la red de rechazo para esa secuencia.</label>
       <input id="rejection-adjustment" type="range" min="-8" max="8" step="1" value="${adjustment}" />
       <output class="rejection-readout" id="rejection-readout" for="rejection-adjustment" aria-live="polite">${rejectionReadout()}</output>
     </div>`);
