@@ -152,7 +152,8 @@
     const columns = second
       ? (model.equalColumns ? " table-flow-balanced" : "")
       : " table-flow-single";
-    return `<div class="table-flow${columns}">
+    const illustration = model.illustration ? ` data-illustration="${safe(model.illustration)}"` : "";
+    return `<div class="table-flow${columns}"${illustration}>
       ${second ? block(first) : ""}
       ${block(tableBlock, dataTable(model.table, kind, tableBlock.title))}
     </div>`;
@@ -711,6 +712,9 @@
     const caption = model.caption
       ? `<div class="caption">${rows(Array.isArray(model.caption) ? model.caption : [model.caption])}</div>`
       : "";
+    const bottomArt = model.bottomIllustration
+      ? `<div class="slide-art-bottom" data-art="${safe(model.bottomIllustration)}" aria-hidden="true"></div>`
+      : "";
     return `<div class="slide-heading">
       <p class="chapter-name">${chapterNames[model.chapter]}</p>
       <h1 id="slide-heading" tabindex="-1">${safe(model.title)}</h1>
@@ -719,6 +723,7 @@
     </div>
     ${layouts[model.kind](model)}
     ${caption}
+    ${bottomArt}
     ${model.summary ? `<aside class="caption slide-summary" aria-label="Conclusión">${summary}</aside>` : ""}`;
   }
 

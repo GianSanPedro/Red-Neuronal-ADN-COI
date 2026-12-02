@@ -118,6 +118,7 @@ const slides = [
     "chapter": "datos",
     "title": "Datos de entrada y particiones",
     "intro": "Las tres carpetas distinguen especies conocidas, especies nuevas de grupos del catálogo y grupos externos.",
+    "illustration": "antarctic",
     "blocks": [
       {
         "title": "Secuencias por partición",
@@ -191,6 +192,7 @@ const slides = [
     "chapter": "datos",
     "title": "Cómo se calcula el error de una secuencia",
     "equalColumns": true,
+    "bottomIllustration": "mantis",
     "intro": "La etiqueta de grupo de cada secuencia es el número guardado para ella en el vector de grupo. Para una secuencia de un grupo externo, ese número es 148 («grupo desconocido»).",
     "blocks": [
       {
@@ -367,6 +369,7 @@ const slides = [
     "chapter": "grupo",
     "title": "Un perfil de referencia por especie",
     "intro": "El perfil sirve como referencia para comparar una secuencia con cada especie conocida.",
+    "bottomIllustration": "otters",
     "blocks": [
       {
         "title": "Base más frecuente por posición",

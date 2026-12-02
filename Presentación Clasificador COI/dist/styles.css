@@ -359,6 +359,65 @@ h1:focus { outline: none; }
 .table-flow-single { grid-template-columns: minmax(0, 1fr); }
 .table-flow-single,
 .table-flow-single + .caption { inline-size: min(100%, 64rem); }
+
+.slide-art-bottom { display: none; }
+@media (min-width: 52rem) {
+  .slide:has(> .slide-art-bottom) { padding-block-end: .65rem; }
+  .slide-art-bottom {
+    display: block;
+    position: relative;
+    flex: 1 0 0;
+    min-block-size: 0;
+    max-block-size: 14rem;
+    margin-block-start: .35rem;
+    container-type: size;
+    pointer-events: none;
+  }
+  .slide-art-bottom::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--bottom-illustration-image) center var(--bottom-illustration-position, 49%) / min(100%, var(--bottom-illustration-width, 720cqh)) auto no-repeat;
+    mask-image: linear-gradient(transparent, black 5%, black var(--bottom-illustration-fade, 96%), transparent);
+  }
+  .slide-art-bottom[data-art="otters"] {
+    --bottom-illustration-width: 600cqh;
+    --bottom-illustration-position: 54%;
+    --bottom-illustration-fade: 93%;
+    max-block-size: 15rem;
+  }
+}
+
+@media (min-width: 68rem) {
+  .slide:has(> .table-flow-single[data-illustration]) {
+    position: relative;
+    --table-illustration-column: clamp(12rem, 21vw, 22rem);
+    --table-illustration-gap: clamp(1rem, 2.4vw, 2rem);
+    --table-illustration-gutter: clamp(1.25rem, 3vw, 3.6rem);
+    --table-illustration-edge: clamp(.3rem, .55vw, .7rem);
+    --table-illustration-scale: 1.12;
+  }
+  .table-flow-single[data-illustration] {
+    inline-size: 100%;
+    grid-template-columns: minmax(0, 64rem) var(--table-illustration-column);
+    column-gap: var(--table-illustration-gap);
+  }
+  .slide:has(> .table-flow-single[data-illustration])::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--table-illustration-edge);
+    inset-block: clamp(1.4rem, 3.4vh, 2.8rem) clamp(.45rem, 1.6vh, 1rem);
+    inline-size: calc((var(--table-illustration-column) + var(--table-illustration-gutter) - var(--table-illustration-edge)) / var(--table-illustration-scale));
+    pointer-events: none;
+    background: var(--table-illustration-image) right bottom / contain no-repeat;
+    transform: scaleX(var(--table-illustration-scale));
+    transform-origin: right bottom;
+  }
+  .table-flow-single[data-illustration] + .caption {
+    inline-size: min(64rem, calc(100% - var(--table-illustration-column) - var(--table-illustration-gap)));
+  }
+}
+
 .branch-flow { grid-template-columns: minmax(0, .78fr) clamp(2rem, 6vw, 5rem) minmax(0, 1.35fr); }
 .merge-flow { grid-template-columns: minmax(0, .8fr) 3rem minmax(0, 1.5fr) 3rem minmax(0, .85fr); }
 
