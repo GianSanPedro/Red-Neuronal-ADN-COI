@@ -147,10 +147,14 @@
 
   function tableSlide(model) {
     const kind = model.tableClass ?? (model.chapter === "datos" ? "dataset-table" : "example-table");
-    const columns = model.equalColumns ? " table-flow-balanced" : "";
+    const [first, second] = model.blocks;
+    const tableBlock = second ?? first;
+    const columns = second
+      ? (model.equalColumns ? " table-flow-balanced" : "")
+      : " table-flow-single";
     return `<div class="table-flow${columns}">
-      ${block(model.blocks[0])}
-      ${block(model.blocks[1], dataTable(model.table, kind, model.blocks[1].title))}
+      ${second ? block(first) : ""}
+      ${block(tableBlock, dataTable(model.table, kind, tableBlock.title))}
     </div>`;
   }
 

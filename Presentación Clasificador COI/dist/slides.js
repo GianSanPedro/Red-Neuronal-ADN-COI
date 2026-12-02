@@ -120,14 +120,6 @@ const slides = [
     "intro": "Las tres carpetas distinguen especies conocidas, especies nuevas de grupos del catálogo y grupos externos.",
     "blocks": [
       {
-        "title": "Lectura de los CSV",
-        "input": "Seis CSV de entrenamiento y validación. Cada fila trae id, secuencia, grupo real y especie real.",
-        "process": [
-          "Se comprueba la separación de las particiones y se asigna el caso según el conjunto de origen."
-        ],
-        "output": "Filas con su caso, listas para reunir y contar por partición."
-      },
-      {
         "title": "Secuencias por partición",
         "input": "Filas de las tres carpetas con el caso ya asignado.",
         "process": [
@@ -193,41 +185,6 @@ const slides = [
     "caption": "B es la cantidad de secuencias del lote. El ejemplo muestra tres posiciones del tensor final.",
     "notes": "Cada secuencia se representa con cuatro canales y 540 posiciones. Por ejemplo, si la segunda base es G, la celda en la fila G y la columna 2 vale 1. La primera convolución recibe los cuatro canales y recorre el eje de posiciones. La rama de grupo también recibe esta matriz y pondera cada posición.",
     "source": "bloque 2, codificar_bases y a_one_hot, y bloque 9, clasificar_secuencia"
-  },
-  {
-    "kind": "table",
-    "chapter": "datos",
-    "title": "Etiquetas de grupo y especie",
-    "intro": "Los vectores se llenan con los datos del CSV antes de armar los lotes.",
-    "blocks": [
-      {
-        "title": "Del CSV a los vectores",
-        "input": "Cada fila del CSV trae una secuencia y los nombres de su grupo y su especie.",
-        "process": [
-          "Se ordenan y numeran desde 0 los nombres distintos de grupo y de especie del entrenamiento de especies conocidas.",
-          "El código busca el número que corresponde a cada secuencia y lo guarda en su posición."
-        ],
-        "output": "Obtenemos un vector de grupo y otro de especie. Si la secuencia i es de Acrida cinerea, grupo[i] = 1 (Acrididae) y especie[i] = 90."
-      },
-      {
-        "title": "Longitud de los vectores",
-        "input": "Las 1.501.627 secuencias del entrenamiento de grupo.",
-        "process": [
-          "Las 154.624 secuencias de grupos externos tienen especie anotada. Se usan solo en grupo, con etiqueta 148 («grupo desconocido»)."
-        ],
-        "output": "En el ejemplo, grupo guarda [1, 1, 148] y especie [90, 5626]."
-      }
-    ],
-    "tableClass": "label-table",
-    "table": [
-      ["Fila i", "Secuencia de ejemplo", "Grupo[i]", "Especie[i]"],
-      ["0", "Acrida cinerea", "1", "90"],
-      ["1", "Locusta migratoria", "1", "5626"],
-      ["2", "De grupo externo", "148", "Solo grupo"]
-    ],
-    "caption": "El vector de grupo tiene dimensión [1.501.627] y el de especie [1.347.003] (1.501.627 − 154.624).",
-    "notes": "Antes de armar los lotes, indice_grupo e indice_especie vinculan los nombres ordenados con sus números. objetivos_grupo y objetivos_especie llenan los vectores en el orden de las secuencias de cada rama. TensorDataset guarda las secuencias y etiquetas alineadas. Los 148 grupos del catálogo se numeran de 0 a 147. Los grupos externos usan 148 en grupo. Esas secuencias también tienen especie anotada en el CSV. El código las excluye del entrenamiento de especie porque el peso de ese caso es cero en esa rama. Las especies conocidas se numeran de 0 a 10.874. Una especie nueva de un grupo conocido usa 10.875 + g, donde g es el número de su grupo.",
-    "source": "bloque 2, índices, objetivos_grupo, objetivos_especie y TensorDataset"
   },
   {
     "kind": "table",
@@ -1129,14 +1086,9 @@ const slides = [
       {
         "value": 0.7795405318184798,
         "label": "Promedio de las tres respuestas completas"
-      },
-      {
-        "value": 0.9113921643210346,
-        "label": "Precisión al dar un nombre en grupos del catálogo"
       }
     ],
-    "caption": "**Promedio por clase** Por especie en los dos primeros casos y por grupo en el tercero.",
-    "notes": "Resultados de validación sobre 69.346 secuencias de la corrida V14_AMD. Se calcula el promedio por especie en los dos primeros casos y por grupo en el tercero. El 77,95 % promedia las tres respuestas completas con el mismo peso. El 91,14 % de precisión se calcula entre las respuestas que dieron un nombre para secuencias de grupos del catálogo. Formato tomado de la filmina de resultados de Presentación COI V14 AMD interactiva.html.",
+    "notes": "Resultados de validación sobre 69.346 secuencias de la corrida V14_AMD. Se calcula el promedio por especie en los dos primeros casos y por grupo en el tercero. El 77,95 % promedia las tres respuestas completas con el mismo peso. Formato tomado de la filmina de resultados de Presentación COI V14 AMD interactiva.html.",
     "source": "Notebook, bloque 8. Resultados/V14_AMD/metricas_validacion.csv"
   },
   {
@@ -1150,7 +1102,6 @@ const slides = [
       { "label": "Especie nueva", "counts": [3121, 10251, 1592] },
       { "label": "Grupo nuevo", "counts": [118, 103, 780] }
     ],
-    "caption": "**Para leer la matriz** «Dio un nombre» cuenta cualquier nombre devuelto, aunque sea incorrecto.",
     "notes": "Una respuesta con nombre puede asignar una especie incorrecta. Para evaluar la identidad, usá las métricas de la filmina anterior. Esta matriz muestra el tipo de respuesta para las 69.346 secuencias de validación. Cada porcentaje se calcula sobre el total de su fila. Los nueve conteos se tomaron de Resultados/V14_AMD/matriz_decisiones.csv y coinciden con la última filmina de Presentación COI V14 AMD interactiva.html. El conjunto de prueba final quedó reservado.",
     "source": "bloque 8, Resultados/V14_AMD/matriz_decisiones.csv"
   }

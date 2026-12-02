@@ -356,6 +356,9 @@ h1:focus { outline: none; }
 .flow { grid-template-columns: minmax(0, var(--flow-left-size, 1fr)) clamp(2rem, 5vw, 4.6rem) minmax(0, var(--flow-right-size, 1fr)); }
 .parallel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
 .table-flow { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.2rem; }
+.table-flow-single { grid-template-columns: minmax(0, 1fr); }
+.table-flow-single,
+.table-flow-single + .caption { inline-size: min(100%, 64rem); }
 .branch-flow { grid-template-columns: minmax(0, .78fr) clamp(2rem, 6vw, 5rem) minmax(0, 1.35fr); }
 .merge-flow { grid-template-columns: minmax(0, .8fr) 3rem minmax(0, 1.5fr) 3rem minmax(0, .85fr); }
 
@@ -425,7 +428,7 @@ thead th { color: var(--accent); background: var(--accent-soft); }
 tbody th { font-weight: 610; }
 tbody tr:nth-child(even) { background: #f5f7f4; }
 .dataset-table td, .dataset-table thead th:not(:first-child) {
-  text-align: right;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .dataset-table td, .dataset-table th { padding-block: .31rem; }
