@@ -68,6 +68,12 @@ La corrida se evaluó con **69.346 secuencias de validación**. Las métricas se
 | Precisión cuando devuelve un nombre de especie | 91,14 % |
 | Acierto promedio de la respuesta completa en los tres casos | **77,95 %** |
 
-Las épocas seleccionadas fueron la **88** para grupo y la **283** para especie. Podés verlas en las [curvas de la rama de grupo](Resultados/V14_AMD/curvas_grupo.png) y en las [curvas de la rama de especie](Resultados/V14_AMD/curvas_especie.png).
+### Pérdida y acierto por época
+
+Las líneas punteadas marcan las épocas seleccionadas, **88** para grupo y **283** para especie.
+
+[![Pérdida de entrenamiento y validación y aciertos de validación por caso en la rama de grupo](Resultados/V14_AMD/curvas_grupo.png)](Resultados/V14_AMD/curvas_grupo.png)
+
+[![Pérdida de entrenamiento y validación y aciertos de la respuesta completa en la rama de especie](Resultados/V14_AMD/curvas_especie.png)](Resultados/V14_AMD/curvas_especie.png)
 
 El archivo `checkpoint.pt` permite cargar los pesos de la corrida guardada para clasificar secuencias.
