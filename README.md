@@ -2,23 +2,11 @@
 
 > Trabajo final de Inteligencia Artificial · V14 AMD
 
-Este proyecto **clasifica secuencias de ADN en grupos taxonómicos y especies** a partir de fragmentos de 540 bases del gen mitocondrial **COI** (citocromo c oxidasa, subunidad I). Las diferencias entre las secuencias de este gen permiten usarlo como código de barras para identificar especies animales. [Referencia de GenBank](https://www.ncbi.nlm.nih.gov/genbank/barcode/)
+Este proyecto **clasifica secuencias de ADN en grupos taxonómicos y especies** a partir de fragmentos de 540 bases del gen mitocondrial **COI** (citocromo c oxidasa, subunidad I). Las diferencias entre las secuencias de este gen permiten usarlo como código de barras para identificar especies animales.
 
 El modelo combina **perfiles de referencia**, **redes convolucionales 1D (CNN)** y **capas recurrentes GRU**. Además de asignar un grupo y una especie del catálogo, puede responder «especie desconocida» dentro de un grupo conocido o «grupo desconocido».
 
-## Cómo funciona
-
-```mermaid
-flowchart TD
-    ADN["Fragmento COI · 540 bases"] --> G["Rama de grupo · comparación con perfiles"]
-    G -->|Grupo conocido| E["Rama de especie · CNN + GRU"]
-    G -->|Grupo desconocido| R["Especie sin evaluar"]
-    E --> F["Filtro de candidatas del grupo"]
-    F --> S["Nombre de especie o especie desconocida"]
-```
-
-1. **Rama de grupo.** Cada perfil se construye con la base más frecuente en cada posición entre las secuencias de entrenamiento de una especie. El modelo compara la secuencia de entrada con esos perfiles, pondera cada posición con pesos aprendidos y toma la mejor coincidencia de cada grupo. Una red densa usa el mejor puntaje y su distancia al segundo para calcular el puntaje de «grupo desconocido».
-2. **Rama de especie.** Tres bloques convolucionales detectan patrones locales y dos GRU analizan cómo se organizan a lo largo del fragmento. La red resume los estados de la segunda GRU mediante máximos y promedios, y usa ese resumen para puntuar especies. El grupo predicho determina qué especies compiten, junto con la opción «especie desconocida» de ese grupo.
+[![Mapa de la filmina 2. La rama de grupo compara la entrada one-hot con el banco de perfiles, calcula el rechazo y elige un grupo. La rama de especie usa CNN, dos GRU y un filtro por grupo.](Presentaci%C3%B3n%20Clasificador%20COI/docs/mapa-arquitectura.png)](Presentaci%C3%B3n%20Clasificador%20COI/docs/mapa-arquitectura.png)
 
 ## Contenido
 
@@ -30,10 +18,24 @@ flowchart TD
 | [Dataset Grupos Desconocidos](Dataset%20Grupos%20Desconocidos/) | Secuencias de grupos externos al catálogo. |
 | [Resultados V14 AMD](Resultados/V14_AMD/) | Modelo guardado, métricas, historiales, predicciones y gráficos de V14. |
 | [Presentación Clasificador COI](Presentaci%C3%B3n%20Clasificador%20COI/) | Presentación web interactiva sobre la arquitectura y los resultados. |
+| [Presentación en PDF](Presentaci%C3%B3n%20Clasificador%20COI.pdf) | Versión en PDF de la presentación. |
 
 El notebook usa los archivos `entrenamiento.csv` de las tres carpetas de datos. Los README de cada dataset documentan su composición y procedencia. La carpeta `Fuentes` que mencionan pertenece al archivo de trabajo original.
 
 Para que Git descargue también los CSV grandes y `checkpoint.pt` al clonar, instalá **Git LFS** antes.
+
+## Fuentes de datos
+
+El paquete público de BOLD de octubre de 2026 reunía **24,46 millones de secuencias**. Después de combinar y filtrar los datos de las distintas fuentes, el conjunto de entrenamiento de V14 quedó en **1.501.627 secuencias**.
+
+| Fuente | Datos utilizados |
+|---|---|
+| [BOLD Systems](https://boldsystems.org/data/data-packages/) | Paquete público de octubre de 2026 y [colección de vertebrados de Zheng y Yu](https://zenodo.org/records/22054503). |
+| [GenBank (NCBI)](https://www.ncbi.nlm.nih.gov/genbank/) | Registros públicos de secuencias de ADN. |
+| [iBOL Europa](https://bge-barcoding.github.io/manual-curation/) | Colecciones curadas de registros BOLD por familia taxonómica. |
+| [MIDORI2 GB273](https://datasetcatalog.nlm.nih.gov/dataset?q=0003302614) | Referencias de ADN mitocondrial derivadas de GenBank. |
+| [BIOSCAN-5M](https://www.kaggle.com/datasets/zahragharaee/bioscan-5m) | Códigos de barras de ADN de insectos. |
+| [California Insect Barcoding Initiative (CIBI)](https://datadryad.org/dataset/doi%3A10.5061/dryad.qrfj6q5zs) | Códigos de barras de ADN de insectos de California. |
 
 ## Abrir la presentación
 
