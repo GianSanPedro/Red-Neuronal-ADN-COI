@@ -23,7 +23,6 @@
   const stage = document.getElementById("stage");
   const chapters = document.getElementById("chapters");
   const indexDialog = document.getElementById("index-dialog");
-  const notesDialog = document.getElementById("notes-dialog");
   const fullscreen = document.getElementById("fullscreen");
   const announcement = document.getElementById("announcement");
 
@@ -878,15 +877,6 @@
     indexDialog.querySelector('[aria-current="page"]').focus();
   }
 
-  function openNotes() {
-    const model = slides[active];
-    const notes = Array.isArray(model.notes) ? rows(model.notes) : `<p>${safe(model.notes)}</p>`;
-    document.getElementById("notes-content").innerHTML = `<h3>${safe(model.title)}</h3>
-      ${notes}
-      ${model.source ? `<p class="note-source">Notebook COI V14 AMD, ${safe(model.source)}.</p>` : ""}`;
-    notesDialog.showModal();
-  }
-
   async function toggleFullscreen() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -917,7 +907,6 @@
     previous: () => show(active - 1),
     next: () => show(active + 1),
     index: openIndex,
-    notes: openNotes,
     fullscreen: toggleFullscreen,
     skip: () => page.querySelector("h1").focus(),
     jump: button => {
@@ -987,7 +976,7 @@
   });
 
   document.addEventListener("keydown", event => {
-    if (indexDialog.open || notesDialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (indexDialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target.closest("input, select, textarea, [contenteditable]")) return;
     if (event.key === " " && event.target.closest("button, a")) return;
 
@@ -1000,7 +989,6 @@
       Home: actions.home,
       End: () => show(slides.length - 1),
       i: actions.index,
-      n: actions.notes,
       f: actions.fullscreen,
     };
     const handler = keys[event.key.toLowerCase()] ?? keys[event.key];

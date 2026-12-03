@@ -1185,7 +1185,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--shadow-ink) 80%, transpa
   color: var(--accent);
 }
 .dialog-hint { background: var(--accent-soft); border-color: var(--line); color: var(--muted); }
-.notes-content { line-height: 1.6; }
 
 @media (min-width: 1021px) and (max-height: 780px) {
   .toolbar, .navigation { min-height: 3.5rem; padding-block: .3rem; }

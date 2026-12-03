@@ -863,12 +863,6 @@ dialog::backdrop { background: #071e19a3; }
 .index-item span { font-family: var(--mono); font-size: .86em; color: var(--muted); margin-right: .45rem; }
 .index-item:hover, .index-item[aria-current="page"] { border-color: var(--accent-line); background: var(--accent-soft); }
 .dialog-hint { padding: .65rem 1.2rem; color: var(--muted); background: #f2f5ee; border-top: 1px solid var(--line); font-size: .86rem; }
-#notes-dialog { width: min(76rem, calc(100% - 1.5rem)); }
-.notes-content { padding-block: 1rem 1.4rem; }
-.notes-content p { margin-top: .65rem; }
-.notes-content > :is(ul, ol) { margin-block: .4rem .75rem; padding-inline-start: 1.55rem; }
-.notes-content li + li { margin-top: .4rem; }
-.note-source { color: var(--muted); font-size: .86rem; }
 
 @media (min-width: 1021px) {
   .slide:has(.lead-bullets) { padding-top: 1rem; }
@@ -1025,7 +1019,7 @@ dialog::backdrop { background: #071e19a3; }
 @media (max-width: 420px) {
   .toolbar { gap: .4rem; }
   .brand { gap: .35rem; padding-right: 0; }
-  .notes-control, .brand-version { font-size: .82rem; }
+  .brand-version { font-size: .82rem; }
   .tools { gap: 0; }
   .tools .control { padding-inline: .37rem; }
 }

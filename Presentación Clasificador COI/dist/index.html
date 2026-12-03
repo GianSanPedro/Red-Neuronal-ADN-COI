@@ -67,7 +67,6 @@
       <nav class="chapters" id="chapters" aria-label="Secciones"></nav>
       <div class="tools">
         <button class="control" id="open-index" type="button" data-action="index" aria-haspopup="dialog" aria-keyshortcuts="I">Índice</button>
-        <button class="control notes-control" id="open-notes" type="button" data-action="notes" aria-haspopup="dialog" aria-keyshortcuts="N">Notas</button>
         <button class="control fullscreen-control" id="fullscreen" type="button" data-action="fullscreen" aria-label="Pantalla completa" aria-keyshortcuts="F" aria-pressed="false" title="Pantalla completa (F)"><span aria-hidden="true">⛶</span></button>
       </div>
     </header>
@@ -101,15 +100,7 @@
       <form method="dialog"><button class="control" type="submit" aria-label="Cerrar índice">Cerrar</button></form>
     </div>
     <div class="dialog-content" id="index-content"></div>
-    <p class="dialog-hint">← y → cambian de diapositiva. F abre pantalla completa y N abre las notas.</p>
-  </dialog>
-
-  <dialog id="notes-dialog" aria-labelledby="notes-heading">
-    <div class="dialog-header">
-      <h2 id="notes-heading">Notas</h2>
-      <form method="dialog"><button class="control" type="submit" aria-label="Cerrar notas">Cerrar</button></form>
-    </div>
-    <div class="dialog-content notes-content" id="notes-content"></div>
+    <p class="dialog-hint">← y → cambian de diapositiva. F abre pantalla completa.</p>
   </dialog>
 </body>
 </html>
