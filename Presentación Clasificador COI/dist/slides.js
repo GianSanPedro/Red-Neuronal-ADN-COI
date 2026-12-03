@@ -507,6 +507,7 @@ const slides = [
     "chapter": "grupo",
     "title": "Del puntaje por perfil al puntaje por grupo",
     "intro": "Se decide qué perfiles pueden competir y luego se toma el mejor de cada grupo.",
+    "rightIllustration": "platypus",
     "blocks": [
       {
         "title": "Máscara del perfil propio",
@@ -644,6 +645,7 @@ const slides = [
     "chapter": "grupo",
     "title": "Validación y congelamiento de grupo",
     "intro": "Al cerrar una época, se predice el grupo de las 69.346 secuencias de validación en lotes de hasta 2.048.",
+    "rightIllustration": "peafowl",
     "blocks": [
       {
         "title": "Acierto por caso",
@@ -672,7 +674,10 @@ const slides = [
         "output": "La época elegida y sus parámetros de grupo, restaurados y congelados."
       }
     ],
-    "caption": "En la corrida guardada se eligió la época 88. Grupo aceptó 66.824 de las 69.346 secuencias de validación.",
+    "leftCaption": [
+      "En la corrida guardada se eligió la época 88.",
+      "Grupo aceptó 66.824 de las 69.346 secuencias de validación."
+    ],
     "notes": "La tasa macro primero calcula la proporción de aciertos dentro de cada unidad del caso y después promedia esas proporciones con pesos iguales. La pérdida de validación de grupo promedia la entropía cruzada sin ponderación de las 69.346 filas. Se evalúa también la época 0. El mejor checkpoint pasa a modo eval y requires_grad_(False). Una fila aceptada es aquella para la que el argmax de grupo elige uno del catálogo, aunque ese grupo resulte incorrecto. Quedaron 2.522 filas rechazadas.",
     "source": "bloques 4 a 6, entrenar_rama, medir_grupos_validacion y salidas guardadas"
   },
@@ -681,6 +686,7 @@ const slides = [
     "chapter": "especie",
     "title": "Convoluciones y pooling del bloque 1",
     "intro": "El primer bloque de especie busca patrones en las 540 posiciones de la secuencia.",
+    "bottomIllustration": "morphos",
     "blocks": [
       {
         "title": "Dos convoluciones 1D",
@@ -721,8 +727,10 @@ const slides = [
         "output": "[B, 64, 270] que alimenta las convoluciones del bloque 2."
       }
     ],
-    "caption": "Un filtro calcula y[o,t] = ∑(c,u) W[o,c,u] × x[c,t + u − p]. El padding conserva la longitud según L + 2p − k + 1 = L.",
-    "notes": "La fórmula describe la correlación cruzada que aplica Conv1d, para un ejemplar. o indica el filtro de salida, c el canal de entrada, t la posición de salida y u el desplazamiento en el kernel. El padding p = ⌊k/2⌋ con kernel impar conserva la longitud L: L_salida = L + 2p − k + 1. Los pesos se comparten entre posiciones. MaxPool1d reduce la longitud y conserva los canales.",
+    "notes": [
+      "La fórmula describe la correlación cruzada que aplica Conv1d, para un ejemplar. o indica el filtro de salida, c el canal de entrada, t la posición de salida y u el desplazamiento en el kernel. El padding p = ⌊k/2⌋ con kernel impar conserva la longitud L: L_salida = L + 2p − k + 1. Los pesos se comparten entre posiciones. MaxPool1d reduce la longitud y conserva los canales.",
+      "Un filtro calcula y[o,t] = ∑(c,u) W[o,c,u] × x[c,t + u − p]. El padding conserva la longitud según L + 2p − k + 1 = L."
+    ],
     "source": "bloque 3, bloque_convolucional y RedCOIV12 (bloque CNN 1)"
   },
   {
@@ -730,6 +738,7 @@ const slides = [
     "chapter": "especie",
     "title": "Convoluciones y pooling del bloque 2",
     "intro": "El segundo bloque combina los mapas del pooling anterior para producir más canales.",
+    "bottomIllustration": "crocodiles",
     "blocks": [
       {
         "title": "Dos convoluciones 1D",
@@ -763,8 +772,10 @@ const slides = [
         "output": "[B, 128, 135] que alimenta las convoluciones del bloque 3."
       }
     ],
-    "caption": "Por canal, BatchNorm(v) = γ(v − μ) / √(σ² + ε) + β. Después ReLU(v) = max(0, v).",
-    "notes": "BatchNorm1d normaliza por canal. En entrenamiento estima μ y σ² usando ejemplos y posiciones del lote, y aprende γ y β. En evaluación utiliza estadísticas acumuladas. ReLU reemplaza los valores negativos por cero. Las dos convoluciones tienen stride 1, dilatación 1, padding de ceros de 2 y no usan sesgo.",
+    "notes": [
+      "BatchNorm1d normaliza por canal. En entrenamiento estima μ y σ² usando ejemplos y posiciones del lote, y aprende γ y β. En evaluación utiliza estadísticas acumuladas. ReLU reemplaza los valores negativos por cero. Las dos convoluciones tienen stride 1, dilatación 1, padding de ceros de 2 y no usan sesgo.",
+      "Por canal, BatchNorm(v) = γ(v − μ) / √(σ² + ε) + β. Después ReLU(v) = max(0, v)."
+    ],
     "source": "bloque 3, bloque_convolucional y RedCOIV12 (bloque CNN 2)"
   },
   {
@@ -772,6 +783,7 @@ const slides = [
     "chapter": "especie",
     "title": "Convoluciones y pooling del bloque 3",
     "intro": "El último bloque convolucional deja 67 posiciones que se leerán como pasos de la GRU.",
+    "bottomIllustration": "hummingbirds",
     "blocks": [
       {
         "title": "Dos convoluciones 1D",
@@ -805,8 +817,10 @@ const slides = [
         "output": "[B, 192, 67] que alimenta el cambio de ejes que prepara la primera GRU."
       }
     ],
-    "caption": "Para un canal, y[t] = max(x[2t], x[2t + 1]). Con 135 posiciones quedan 67 pares completos y se descarta la última.",
-    "notes": "MaxPool1d(2) usa stride 2 y floor en el cálculo de la longitud. Las posiciones de entrada 0 a 133 forman los 67 pares y la posición 134 queda fuera de la última ventana. El resultado de la CNN tiene 192 canales y 67 posiciones. La rama de grupo todavía no interviene en este cálculo.",
+    "notes": [
+      "MaxPool1d(2) usa stride 2 y floor en el cálculo de la longitud. Las posiciones de entrada 0 a 133 forman los 67 pares y la posición 134 queda fuera de la última ventana. El resultado de la CNN tiene 192 canales y 67 posiciones. La rama de grupo todavía no interviene en este cálculo.",
+      "Para un canal, y[t] = max(x[2t], x[2t + 1]). Con 135 posiciones quedan 67 pares completos y se descarta la última."
+    ],
     "source": "bloque 3, bloque_convolucional y RedCOIV12 (bloque CNN 3)"
   },
   {
@@ -814,6 +828,7 @@ const slides = [
     "chapter": "especie",
     "title": "Transposición y primera GRU",
     "intro": "La CNN ordena canales antes de posiciones. Las GRU leen una secuencia de pasos, cada uno con sus características.",
+    "bottomIllustration": "culpeos",
     "blocks": [
       {
         "title": "Cambio de ejes",
@@ -879,7 +894,29 @@ const slides = [
       }
     ],
     "caption": "U y V son transformaciones aprendidas. ⊙ multiplica elemento a elemento. Con z cerca de 1 se conserva más de h.",
-    "notes": "Ecuaciones de la GRU usada en PyTorch. Para cada compuerta o candidato q, U_q(x) = W_iq x + b_iq y V_q(h) = W_hq h + b_hq. La compuerta r actúa después de la transformación afín de h en el término candidato. El cálculo se repite sobre los 67 pasos. El pooling posterior toma los estados de la segunda GRU.",
+    "notes": [
+      "El recuadro muestra **cómo la GRU combina la fila actual con su memoria anterior para producir el estado nuevo**. Si estás en el paso 20 de la **segunda GRU**, las letras de la filmina significan esto.",
+      {
+        "bullets": [
+          "**`x`** es la fila 20 que entregó la **primera GRU**, con 192 valores.",
+          "**`h`** es la memoria que dejó la **segunda GRU** en el paso 19, también con 192 valores.",
+          "**`h′`** es la memoria actualizada de la segunda GRU en el paso 20."
+        ]
+      },
+      "**Las cuatro líneas del recuadro**",
+      {
+        "numbered": [
+          "**`r = σ(U_r(x) + V_r(h))`**. La compuerta de **reinicio** calcula cuánto dejar que la memoria anterior influya al armar una propuesta nueva.",
+          "**`z = σ(U_z(x) + V_z(h))`**. La compuerta de **actualización** calcula cuánto conservar directamente de la memoria anterior. Produce 192 valores entre 0 y 1, uno por cada componente de la memoria.",
+          "**`n = tanh(U_n(x) + r ⊙ V_n(h))`**. La GRU arma la **propuesta** de memoria nueva combinando la fila actual con la información de la memoria anterior que deja pasar `r`.",
+          "**`h′ = (1 − z) ⊙ n + z ⊙ h`**. La GRU obtiene la **memoria definitiva del paso** mezclando la propuesta `n` con la memoria anterior `h`. El símbolo `⊙` indica que la mezcla se hace componente por componente."
+        ]
+      },
+      "**Ejemplo con un solo componente**",
+      "Si antes valía `0,60`, la propuesta vale `0,20` y `z` vale `0,75`, el valor actualizado será **`0,50`**. Sale de tomar el 75 % de `0,60` y el 25 % de `0,20`.",
+      "Las letras `U` y `V` representan cálculos con pesos aprendidos durante el entrenamiento, y `σ` convierte sus resultados en valores entre 0 y 1.",
+      "**`r` interviene al armar la propuesta y `z` decide cuánto de esa propuesta incorporar**. El `h′` resultante se guarda como fila 20 de la salida y pasa al paso 21 como memoria anterior."
+    ],
     "source": "bloque 3, gru_1 y gru_2 en RedCOIV12"
   },
   {
@@ -941,6 +978,7 @@ const slides = [
     "chapter": "especie",
     "title": "Capa densa y logits de especie",
     "intro": "Las capas densas convierten el resumen de cada secuencia en un puntaje por categoría.",
+    "bottomIllustration": "chameleons",
     "blocks": [
       {
         "title": "Densa con ReLU y dropout",
@@ -1036,19 +1074,20 @@ const slides = [
     "kind": "decision-filter",
     "chapter": "decision",
     "title": "Cómo el grupo elegido filtra las especies",
-    "intro": "Con las dos ramas ya entrenadas, seguimos una secuencia para la que la rama de grupo eligió **Acrididae**.",
+    "intro": "Con las dos ramas ya entrenadas, seguimos una secuencia para la que la rama de grupo eligió **Apidae**, la familia de las abejas y los abejorros.",
+    "illustration": "bees",
     "example": {
-      "group": "Acrididae",
+      "group": "Apidae",
       "scope": "Catálogo reducido a 4 categorías, con puntajes ilustrativos.",
       "candidates": [
-        { "name": "Acrida cinerea", "group": "Acrididae", "score": 4, "latin": true },
-        { "name": "Locusta migratoria", "group": "Acrididae", "score": 3, "latin": true },
-        { "name": "Especie desconocida", "group": "Acrididae", "score": 2, "latin": false },
+        { "name": "Apis mellifera", "group": "Apidae", "score": 4, "latin": true },
+        { "name": "Bombus terrestris", "group": "Apidae", "score": 3, "latin": true },
+        { "name": "Especie desconocida", "group": "Apidae", "score": 2, "latin": false },
         { "name": "Especie de otro grupo", "group": "Otro grupo", "score": 6, "latin": false }
       ]
     },
     "caption": "Si gana «grupo desconocido», se devuelve «especie no evaluada» y `puntajes_especie = None`.",
-    "notes": "El ejemplo es didáctico: reduce el catálogo a cuatro categorías para mostrar el filtro y poder continuar con una cuenta completa de Softmax en la siguiente filmina. Los puntajes 4, 3, 2 y 6 son ilustrativos; no son resultados medidos de V14. Acrida cinerea y Locusta migratoria figuran como especies conocidas de Acrididae en Dataset Final/catalogos/especies.csv. En el código real se conserva un vector de 11.024 puntajes y participan todas las especies conocidas del grupo elegido, además de su categoría desconocida. filtrar_especies compara grupo_por_categoria con el grupo predicho y reemplaza el resto por menos infinito. La especie de otro grupo no puede ganar aunque su puntaje original sea mayor. El grupo usado es una predicción de la primera rama.",
+    "notes": "El ejemplo es didáctico: reduce el catálogo a cuatro categorías para mostrar el filtro y poder continuar con una cuenta completa de Softmax en la siguiente filmina. Los puntajes 4, 3, 2 y 6 son ilustrativos; no son resultados medidos de V14. Apis mellifera y Bombus terrestris figuran como especies conocidas de Apidae en Dataset Final/catalogos/especies.csv. En el código real se conserva un vector de 11.024 puntajes y participan todas las especies conocidas del grupo elegido, además de su categoría desconocida. filtrar_especies compara grupo_por_categoria con el grupo predicho y reemplaza el resto por menos infinito. La especie de otro grupo no puede ganar aunque su puntaje original sea mayor. El grupo usado es una predicción de la primera rama.",
     "source": "bloques 2, 3 y 9, grupo_por_categoria, filtrar_especies y clasificar_secuencia"
   },
   {
@@ -1057,7 +1096,7 @@ const slides = [
     "title": "De los puntajes filtrados a la respuesta",
     "intro": "Continuamos con el catálogo reducido de la filmina anterior y su vector filtrado: `[4, 3, 2, −∞]`.",
     "caption": "Si gana «especie desconocida», se conserva el grupo elegido y se devuelve esa respuesta como especie.",
-    "notes": "La entrada de este ejemplo es exactamente la salida del filtro de la filmina anterior. elegir_especies toma argmax sobre los puntajes filtrados: gana Acrida cinerea con puntaje 4. clasificar_secuencia recupera el nombre y, después, calcula Softmax únicamente sobre las categorías permitidas para construir puntajes_especie. Con los puntajes ilustrativos [4, 3, 2] se obtiene aproximadamente [66,5 %, 24,5 %, 9,0 %]. Son probabilidades del ejemplo reducido, no mediciones de V14. Los campos puntajes_grupo y puntajes_especie son pandas.Series indexadas por los nombres de las categorías. puntajes_grupo siempre contiene 149 probabilidades. Si se rechaza el grupo, especie vale «especie no evaluada» y puntajes_especie vale None. Si se acepta, esa serie incluye todas las especies de ese grupo y su opción desconocida.",
+    "notes": "La entrada de este ejemplo es exactamente la salida del filtro de la filmina anterior. elegir_especies toma argmax sobre los puntajes filtrados y gana Apis mellifera con puntaje 4. clasificar_secuencia recupera el nombre y, después, calcula Softmax únicamente sobre las categorías permitidas para construir puntajes_especie. Con los puntajes ilustrativos [4, 3, 2] se obtiene aproximadamente [66,5 %, 24,5 %, 9,0 %]. Son probabilidades del ejemplo reducido, no mediciones de V14. Los campos puntajes_grupo y puntajes_especie son pandas.Series indexadas por los nombres de las categorías. puntajes_grupo siempre contiene 149 probabilidades. Si se rechaza el grupo, especie vale «especie no evaluada» y puntajes_especie vale None. Si se acepta, esa serie incluye todas las especies de ese grupo y su opción desconocida.",
     "source": "bloques 3 y 9, elegir_especies y clasificar_secuencia"
   },
   {
@@ -1107,5 +1146,23 @@ const slides = [
     ],
     "notes": "Una respuesta con nombre puede asignar una especie incorrecta. Para evaluar la identidad, usá las métricas de la filmina anterior. Esta matriz muestra el tipo de respuesta para las 69.346 secuencias de validación. Cada porcentaje se calcula sobre el total de su fila. Los nueve conteos se tomaron de Resultados/V14_AMD/matriz_decisiones.csv y coinciden con la última filmina de Presentación COI V14 AMD interactiva.html. El conjunto de prueba final quedó reservado.",
     "source": "bloque 8, Resultados/V14_AMD/matriz_decisiones.csv"
+  },
+  {
+    "kind": "training-curves",
+    "chapter": "decision",
+    "title": "Curvas de la rama de grupo",
+    "chart": "../../Resultados/V14_AMD/curvas_grupo.png",
+    "chartAlt": "Pérdida de entrenamiento y validación a la izquierda, y aciertos de validación por caso a la derecha. La línea punteada marca la época 88.",
+    "notes": "El panel izquierdo muestra la pérdida de entrenamiento ponderada y la pérdida de validación. El panel derecho muestra los aciertos de grupo en los tres casos y su promedio. La línea punteada marca la época 88, cuyos pesos se conservaron para la rama de grupo.",
+    "source": "bloque 8, Resultados/V14_AMD/curvas_grupo.png"
+  },
+  {
+    "kind": "training-curves",
+    "chapter": "decision",
+    "title": "Curvas de la rama de especie",
+    "chart": "../../Resultados/V14_AMD/curvas_especie.png",
+    "chartAlt": "Pérdida de entrenamiento y validación a la izquierda, y aciertos de validación de la respuesta completa a la derecha. La línea punteada marca la época 283.",
+    "notes": "El panel izquierdo muestra la pérdida de entrenamiento ponderada y la pérdida de validación. El panel derecho muestra los aciertos de la respuesta completa y su promedio. La tasa de grupo nuevo se mantiene fija porque depende de la rama de grupo congelada. La línea punteada marca la época 283, cuyos pesos se conservaron para la rama de especie.",
+    "source": "bloque 8, Resultados/V14_AMD/curvas_especie.png"
   }
 ];

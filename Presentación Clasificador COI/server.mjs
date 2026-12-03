@@ -13,6 +13,8 @@ const assets = new Map([
   ["/campus.css", ["campus.css", "text/css; charset=utf-8"]],
   ["/slides.js", ["slides.js", "text/javascript; charset=utf-8"]],
   ["/presentation.js", ["presentation.js", "text/javascript; charset=utf-8"]],
+  ["/Resultados/V14_AMD/curvas_grupo.png", ["../../Resultados/V14_AMD/curvas_grupo.png", "image/png"]],
+  ["/Resultados/V14_AMD/curvas_especie.png", ["../../Resultados/V14_AMD/curvas_especie.png", "image/png"]],
   ["/fonts/inter.ttf", ["fonts/inter.ttf", "font/ttf"]],
   ["/fonts/plex-mono.ttf", ["fonts/plex-mono.ttf", "font/ttf"]],
   ["/fonts/instrument-serif.ttf", ["fonts/instrument-serif.ttf", "font/ttf"]],

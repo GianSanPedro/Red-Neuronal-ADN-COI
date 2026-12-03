@@ -89,6 +89,7 @@
     return items.map(item => {
       if (typeof item === "string") return `<p>${inlineText(item)}</p>`;
       if (item.bullets) return bulletList(item.bullets);
+      if (item.numbered) return `<ol>${item.numbered.map(value => `<li>${inlineText(value)}</li>`).join("")}</ol>`;
       if (item.table) return dataTable(item.table, item.tableClass ?? "label-table", item.caption);
       if (item.formula) {
         const content = Array.isArray(item.text)
@@ -140,8 +141,16 @@
   }
 
   function flow(model, rightExtra = "") {
+    const firstBlock = block(model.blocks[0]);
+    const leftColumn = model.leftCaption
+      ? `<div class="flow-left-column">${firstBlock}<div class="caption">${rows(model.leftCaption)}</div></div>`
+      : firstBlock;
+    const illustration = model.rightIllustration
+      ? `<div class="flow-right-art" data-art="${safe(model.rightIllustration)}" aria-hidden="true"></div>`
+      : "";
     return `<div class="flow">
-      ${block(model.blocks[0])}${connector}${block(model.blocks[1], rightExtra)}
+      ${leftColumn}${connector}${block(model.blocks[1], rightExtra)}
+      ${illustration}
     </div>`;
   }
 
@@ -560,6 +569,9 @@
   function decisionFilter(model) {
     const example = model.example;
     const filtered = example.candidates.map(candidate => candidate.group === example.group ? candidate.score : "−∞");
+    const bees = model.illustration === "bees"
+      ? `<div class="decision-bees" aria-hidden="true">${"<span></span>".repeat(4)}</div>`
+      : "";
     return `<div class="decision-layout decision-filter-layout">
       <section class="block decision-card">
         <h2>Qué recibe y hace el filtro</h2>
@@ -592,6 +604,7 @@
         <div class="decision-handoff"><span>Vector filtrado del ejemplo</span><strong class="formula">[${filtered.join(", ")}]</strong></div>
         <p class="decision-example-note">El puntaje 6 queda excluido porque pertenece a otro grupo.</p>
       </section>
+      ${bees}
     </div>`;
   }
 
@@ -623,7 +636,7 @@
             </tr>`).join("")}</tbody>
           </table>
         </div>
-        <div class="decision-equation" role="math" aria-label="La probabilidad de Acrida cinerea es exp de 4 dividido por la suma de exp de 4, exp de 3 y exp de 2; aproximadamente 66,5 por ciento.">
+        <div class="decision-equation" role="math" aria-label="La probabilidad de ${safe(winner.name)} es exp de ${winner.score} dividido por la suma de ${candidates.map(candidate => `exp de ${candidate.score}`).join(", ")}. Resultado aproximado ${percent.format(probabilities[winnerIndex])}.">
           <span>P(${decisionName(winner)}) =</span>
           <span class="decision-calculation">
             <span class="decision-fraction"><span>exp(${winner.score})</span><span>${candidates.map(candidate => `exp(${candidate.score})`).join(" + ")}</span></span>
@@ -688,6 +701,9 @@
   }
 
   const layouts = {
+    "training-curves": model => `<figure class="training-curves" tabindex="0">
+      <img src="${safe(model.chart)}" width="2100" height="795" alt="${safe(model.chartAlt)}">
+    </figure>`,
     "decision-matrix": decisionMatrix,
     "decision-filter": decisionFilter,
     "decision-answer": decisionAnswer,
@@ -704,6 +720,71 @@
     flow,
   };
 
+  // Atlas bounds, clockwise angles, and optional offsets in atlas pixels.
+  const morphoPanels = [
+    {
+      origin: [0, 0],
+      sprites: [
+        [36, 49, 274, 184, 79, [-52, 0]],
+        [74, 227, 226, 357, 61, [61, 0]],
+        [261, 5, 758, 377, 0, [0, 0], [[275, 5], [740, 5], [740, 153], [758, 153], [758, 237], [720, 237], [720, 377], [261, 377], [261, 104], [275, 104]]],
+        [741, 7, 899, 162, 5, [78, -4]],
+      ],
+    },
+    {
+      origin: [991.5, 0],
+      sprites: [
+        [1034, 206, 1257, 355, 110, [10, 8]],
+        [1329, 13, 1757, 376, 0],
+        [1785, 54, 1964, 144, 101, [-42, 234]],
+      ],
+    },
+    {
+      origin: [0, 396.5],
+      sprites: [
+        [80, 411, 270, 551, 90, [-156, -49]],
+        [42, 590, 226, 703, 74, [56, -60]],
+        [296, 397, 799, 788, 0, [0, 0], [[296, 397], [745, 397], [745, 525], [799, 525], [799, 580], [771, 580], [771, 642], [799, 642], [799, 788], [296, 788]]],
+        [755, 434, 879, 519, 22],
+        [774, 583, 959, 682, 129, [35, 4], [[774, 583], [959, 583], [959, 682], [799, 682], [799, 651], [774, 651]]],
+      ],
+    },
+  ];
+  const risingMorphos = [
+    [249, 269, 645, 605, 26],
+    [334, 779, 662, 1081, 23],
+    [35, 1145, 685, 1689, 51],
+  ];
+
+  function morphoPanel(sprites, [atlasWidth, atlasHeight], [panelX, panelY, panelWidth, panelHeight]) {
+    const percent = proportion => `${(proportion * 100).toFixed(3)}%`;
+    const butterflies = sprites.map(([left, top, right, bottom, angle, [offsetX, offsetY] = [0, 0], outline]) => {
+      const width = right - left;
+      const height = bottom - top;
+      const style = [
+        `left:${percent((left - panelX + offsetX) / panelWidth)}`,
+        `top:${percent((top - panelY + offsetY) / panelHeight)}`,
+        `width:${percent(width / panelWidth)}`,
+        `height:${percent(height / panelHeight)}`,
+        `background-size:${percent(atlasWidth / width)} ${percent(atlasHeight / height)}`,
+        `background-position:${percent(left / (atlasWidth - width))} ${percent(top / (atlasHeight - height))}`,
+        `rotate:${angle}deg`,
+      ];
+      if (outline) {
+        const vertices = outline.map(([x, y]) => `${percent((x - left) / width)} ${percent((y - top) / height)}`);
+        style.push(`clip-path:polygon(${vertices.join(",")})`);
+      }
+      return `<span class="morpho-butterfly" style="${style.join(";")}"></span>`;
+    });
+    return `<div class="morpho-panel">${butterflies.join("")}</div>`;
+  }
+
+  function morphoFlock() {
+    const flight = morphoPanels.map(({ origin, sprites }) => morphoPanel(sprites, [1983, 793], [...origin, 991.5, 396.5]));
+    const ascent = morphoPanel(risingMorphos, [793, 1983], [0, 0, 793, 1983]);
+    return flight.join("") + ascent;
+  }
+
   function slideView(model) {
     if (model.kind === "cover") return cover(model);
     const summary = Array.isArray(model.summary)
@@ -713,7 +794,13 @@
       ? `<div class="caption">${rows(Array.isArray(model.caption) ? model.caption : [model.caption])}</div>`
       : "";
     const bottomArt = model.bottomIllustration
-      ? `<div class="slide-art-bottom" data-art="${safe(model.bottomIllustration)}" aria-hidden="true"></div>`
+      ? `<div class="slide-art-bottom" data-art="${safe(model.bottomIllustration)}" aria-hidden="true">
+        ${model.bottomIllustration === "morphos" ? morphoFlock() : ""}
+        ${model.bottomIllustration === "hummingbirds" ? "<span></span>".repeat(4) : ""}
+      </div>`
+      : "";
+    const beesBelow = model.illustration === "bees"
+      ? `<div class="decision-bees-bottom" aria-hidden="true">${"<span></span>".repeat(5)}</div>`
       : "";
     return `<div class="slide-heading">
       <p class="chapter-name">${chapterNames[model.chapter]}</p>
@@ -723,6 +810,7 @@
     </div>
     ${layouts[model.kind](model)}
     ${caption}
+    ${beesBelow}
     ${bottomArt}
     ${model.summary ? `<aside class="caption slide-summary" aria-label="Conclusión">${summary}</aside>` : ""}`;
   }
@@ -792,8 +880,9 @@
 
   function openNotes() {
     const model = slides[active];
+    const notes = Array.isArray(model.notes) ? rows(model.notes) : `<p>${safe(model.notes)}</p>`;
     document.getElementById("notes-content").innerHTML = `<h3>${safe(model.title)}</h3>
-      <p>${safe(model.notes)}</p>
+      ${notes}
       ${model.source ? `<p class="note-source">Notebook COI V14 AMD, ${safe(model.source)}.</p>` : ""}`;
     notesDialog.showModal();
   }

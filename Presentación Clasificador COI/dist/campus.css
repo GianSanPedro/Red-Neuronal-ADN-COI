@@ -371,6 +371,107 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--accent-soft) 45%
 .decision-handoff > span { font-size: .85rem; }
 .decision-handoff > strong { font-size: 1rem; }
 .decision-example-note { margin-block-start: .65rem; color: var(--muted); font-size: .88rem; }
+:is(.decision-bees, .decision-bees-bottom) { display: none; }
+@media (min-width: 52rem) {
+  .slide:has(> .decision-bees-bottom) {
+    --bee-size: clamp(1.65rem, 4.15vw, 4.3rem);
+    padding-block-end: .45rem;
+  }
+  .decision-filter-layout:has(> .decision-bees) {
+    position: relative;
+    margin-inline: min(2.2vw, 2.25rem);
+  }
+  .decision-bees {
+    --bee-clearance: clamp(.5rem, calc((100vw - 94rem) / 4), 1.5rem);
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  :is(.decision-bees, .decision-bees-bottom) > span {
+    position: absolute;
+    aspect-ratio: 1;
+    background: var(--decision-bee-image) left top / 300% 200% no-repeat;
+  }
+  .decision-bees > span { inline-size: var(--bee-size); }
+  .decision-bees > :first-child {
+    inset-inline-end: calc(100% + var(--bee-clearance));
+    inset-block-start: 9%;
+  }
+  .decision-bees > :nth-child(2) {
+    inset-inline-end: calc(100% + max(.6rem, var(--bee-clearance) * .62));
+    inset-block-start: 62%;
+    inline-size: calc(var(--bee-size) * .88);
+    background-position: center top;
+  }
+  .decision-bees > :nth-child(3) {
+    inset-inline-start: calc(100% + max(.55rem, var(--bee-clearance) * .66));
+    inset-block-start: 22%;
+    inline-size: calc(var(--bee-size) * .93);
+    background-position: left bottom;
+  }
+  .decision-bees > :last-child {
+    inset-inline-start: calc(100% + var(--bee-clearance) + .5rem);
+    inset-block-start: 70%;
+    inline-size: calc(var(--bee-size) * .8);
+    background-position: center bottom;
+  }
+  .decision-bees-bottom {
+    display: block;
+    position: relative;
+    align-self: center;
+    inline-size: calc(100% + min(4vw, 4rem));
+    flex: 1 0 0;
+    min-block-size: 1.9rem;
+    margin-block-start: .35rem;
+    container-type: size;
+    pointer-events: none;
+  }
+  .decision-bees-bottom > span {
+    --lower-bee-size: min(var(--bee-size), 78cqh);
+    inline-size: var(--lower-bee-size);
+  }
+  .decision-bees-bottom > :first-child {
+    inset-inline-start: 1%;
+    inset-block-end: 11%;
+    background: var(--decision-bee-cross-flight) left center / 200% 100% no-repeat;
+  }
+  .decision-bees-bottom > :nth-child(2) {
+    inset-inline-start: 15%;
+    inset-block-start: 0;
+    inline-size: calc(var(--lower-bee-size) * .83);
+    background: var(--decision-bee-extra) left center / 200% 100% no-repeat;
+  }
+  .decision-bees-bottom > :nth-child(3) {
+    inset-inline-start: 69%;
+    inset-block-start: 4%;
+    inline-size: calc(var(--lower-bee-size) * .89);
+    background-position: right bottom;
+    rotate: -27deg;
+  }
+  .decision-bees-bottom > :nth-child(4) {
+    inset-inline-start: 82%;
+    inset-block-end: 7%;
+    inline-size: calc(var(--lower-bee-size) * .75);
+    background: var(--decision-bee-cross-flight) right center / 200% 100% no-repeat;
+  }
+  .decision-bees-bottom > :last-child {
+    inset-inline-end: 1%;
+    inset-block-end: 13%;
+    background: var(--decision-bee-extra) right center / 200% 100% no-repeat;
+  }
+}
+@media (52rem <= width <= 1020px) {
+  .slide:has(> .decision-bees-bottom) { --bee-size: clamp(1.65rem, 3.8vw, 2.15rem); }
+}
+@media (min-width: 52rem) and (max-height: 49rem) {
+  .decision-filter-layout:has(> .decision-bees) > .decision-card { padding-block: .7rem; }
+  .decision-filter-layout:has(> .decision-bees) .decision-card > h2 { margin-block-end: .6rem; }
+  .decision-filter-layout:has(> .decision-bees) .decision-source { gap: .35rem; padding-block: .65rem; }
+  .decision-filter-layout:has(> .decision-bees) .decision-points { gap: .48rem; }
+  .decision-filter-layout:has(> .decision-bees) .decision-table :is(th, td) { padding-block: .3rem; }
+  .decision-filter-layout:has(> .decision-bees) .decision-handoff { padding-block: .4rem; }
+}
 .decision-steps { display: grid; gap: .6rem; margin: 0 0 .85rem; padding-inline-start: 1.3rem; }
 .decision-steps li::marker { color: var(--accent); font-weight: 650; }
 .decision-probability-table { min-inline-size: 0; }
@@ -691,6 +792,17 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--accent-soft) 45%
 }
 
 /* Matriz de cierre: conteos y porcentajes de cada caso de validación. */
+.training-curves {
+  flex: none;
+  min-inline-size: 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  scrollbar-color: var(--accent-line) var(--paper);
+}
+.training-curves:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.training-curves img { display: block; inline-size: 100%; min-inline-size: 54rem; block-size: auto; }
+
 .final-matrix-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
